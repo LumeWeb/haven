@@ -4,6 +4,7 @@ package e2e
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -21,10 +22,16 @@ func TestHavenDescribeServer(t *testing.T) {
 
 func TestOfficialPDSHealth(t *testing.T) {
 	client := newE2EClient(t)
-	client.getJSONURL(t, "https://pds.e2e.internal:28443/xrpc/_health")
+	code, raw := client.request(t, http.MethodGet, "https://pds.e2e.internal:28443/xrpc/_health", "", nil, "")
+	if code != http.StatusOK || strings.TrimSpace(string(raw)) != "OK" {
+		t.Fatalf("official PDS health: status=%d body=%s", code, raw)
+	}
 }
 
 func TestPLCHealth(t *testing.T) {
 	client := newE2EClient(t)
-	client.getJSONURL(t, "https://plc.e2e.internal:28443/_health")
+	code, raw := client.request(t, http.MethodGet, "https://plc.e2e.internal:28443/_health", "", nil, "")
+	if code != http.StatusOK || strings.TrimSpace(string(raw)) != "OK" {
+		t.Fatalf("PLC health: status=%d body=%s", code, raw)
+	}
 }
