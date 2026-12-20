@@ -204,8 +204,15 @@ func (c *linuxPLCConsole) Exchange(ctx context.Context, frame string, challenge 
 		}
 		for i, b := range input[:n] {
 			if b == '\n' || b == '\r' {
-				if i != n-1 || length == 0 {
+				if length == 0 {
 					return "", core.ErrDenied
+				}
+				if i+1 < n {
+					// A pasted line ends with a CR LF pair; ignore only that
+					// counterpart and require the chunk to end there.
+					if (input[i+1] != '\n' && input[i+1] != '\r') || i+2 != n {
+						return "", core.ErrDenied
+					}
 				}
 				if err = c.verify(); err != nil {
 					return "", err

@@ -36,6 +36,16 @@ func TestPLCConsoleRejectsNonTTYAndRestoresPrivatePTY(t *testing.T) {
 	if _, err := OpenPLCConsole(); err == nil {
 		t.Fatal("headless process acquired operator console")
 	} // test runner has non-terminal stdin
+	runConsoleExchange(t, []byte("approve TESTCODE\n"))
+}
+
+// TestPLCConsoleAcceptsPastedApproval verifies that an approval pasted as a
+// single CR LF-terminated line is accepted instead of denied.
+func TestPLCConsoleAcceptsPastedApproval(t *testing.T) {
+	runConsoleExchange(t, []byte("approve TESTCODE\r\n"))
+}
+
+func runConsoleExchange(t *testing.T, input []byte) {
 	master, err := unix.Open("/dev/ptmx", unix.O_RDWR|unix.O_NOCTTY|unix.O_NONBLOCK|unix.O_CLOEXEC, 0)
 	if err != nil {
 		t.Skipf("PTY unavailable: %v", err)
@@ -108,7 +118,7 @@ func TestPLCConsoleRejectsNonTTYAndRestoresPrivatePTY(t *testing.T) {
 			transcript.Write(data[:count])
 		}
 		if !answered && strings.Contains(transcript.String(), "Type exactly: approve TESTCODE") {
-			if _, e = unix.Write(master, []byte("approve TESTCODE\n")); e != nil {
+			if _, e = unix.Write(master, input); e != nil {
 				t.Fatal(e)
 			}
 			answered = true
