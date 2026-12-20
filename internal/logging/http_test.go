@@ -23,7 +23,7 @@ func TestHTTPLogsStatusAndLevel(t *testing.T) {
 		handler := HTTP(zap.New(core), http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			w.WriteHeader(test.status)
 		}))
-		handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/xrpc/example?secret=value", nil))
+		handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/xrpc/example?cursor=1", nil))
 		if records.Len() != 1 {
 			t.Fatalf("status %d records = %d", test.status, records.Len())
 		}
