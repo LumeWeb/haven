@@ -3,7 +3,7 @@
 	admin off
 }
 
-https://migration.haven-e2e.org {
+https://migration.haven-e2e.org:8443 {
 	tls /certs/server.crt /certs/server.key
 	reverse_proxy 127.0.0.1:3000
 }

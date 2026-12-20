@@ -89,6 +89,13 @@ EOF
 	chmod 600 "$dir/.env"
 fi
 
+# The migration container runs as this uid so the prepared host's key-file
+# ownership checks match the bind-mounted runtime directory.
+if ! grep -q '^E2E_UID=' "$dir/.env"; then
+	printf 'E2E_UID=%s\n' "$(id -u)" >>"$dir/.env"
+	printf 'E2E_GID=%s\n' "$(id -g)" >>"$dir/.env"
+fi
+
 if [ ! -f "$dir/certs/root.crt" ] || [ ! -f "$dir/certs/server.crt" ] || [ ! -f "$dir/certs/server.key" ]; then
 	make_certs
 fi

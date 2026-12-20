@@ -91,11 +91,16 @@ services:
       HAVEN_E2E_CONFIG: /runtime/config.json
       HAVEN_E2E_MODE: ${HAVEN_E2E_MODE:-admission}
       E2E_CADDY_CONFIG: /etc/caddy/migration.Caddyfile
+      XDG_CONFIG_HOME: /tmp/haven-e2e-caddy-config
+      XDG_DATA_HOME: /tmp/haven-e2e-caddy-data
+    # The prepared host trusts key files only when the directory owner is the
+    # running uid, so run as the user that owns ./runtime on the host.
+    user: "${E2E_UID:-0}:${E2E_GID:-0}"
     volumes:
       - ./runtime:/runtime
       - ./certs:/certs:ro
     ports:
-      - "28444:443"
+      - "28444:8443"
     depends_on:
       pds:
         condition: service_healthy
