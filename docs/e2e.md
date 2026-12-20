@@ -51,7 +51,7 @@ The migration service is not part of `make e2e-up`. The migration test starts it
 - Docker Engine with Compose v2 or later.
 - Go 1.26.12, or a toolchain that can fetch it.
 - `openssl` for certificate generation.
-- Free host ports 28443, 28444, and 10880.
+- Free host ports 28443, 28444, 10880, and 127.0.0.1:3001.
 
 The first build pulls pinned images and builds the PLC server, which takes several minutes.
 
