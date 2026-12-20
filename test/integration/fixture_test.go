@@ -4,7 +4,9 @@ package integration_test
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/base64"
+	"encoding/hex"
 	"fmt"
 	"net/url"
 	"path/filepath"
@@ -16,12 +18,23 @@ import (
 	"go.lumeweb.com/hearth/core"
 )
 
+// testPassword is generated per test run: no credential-shaped literal lives
+// in the source, and every fixture within the process shares the same value.
+var testPassword = randomFixturePassword()
+
+func randomFixturePassword() string {
+	buf := make([]byte, 16)
+	if _, err := rand.Read(buf); err != nil {
+		panic(err)
+	}
+	return hex.EncodeToString(buf)
+}
+
 const (
 	testDID               = "did:example:alice"
 	testForeignDID        = "did:example:bob"
 	testServiceDID        = "did:web:pds.example"
 	testHandle            = "alice.example.com"
-	testPassword          = "owner-only-test-password"
 	testInvalidToken      = "invalid-token"
 	testAppPassword       = "phone"
 	testOwnerProof        = "owner"
