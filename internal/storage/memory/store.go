@@ -153,6 +153,8 @@ func (a *Authority) Accept(ctx context.Context, expected cid.Cid, next core.Snap
 			}
 		}
 		stored.Delta = false
+	} else {
+		stored = clone(next)
 	}
 	if _, exists := a.receipts[token.ID]; exists {
 		return core.ErrConflict
