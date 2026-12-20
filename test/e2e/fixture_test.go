@@ -506,7 +506,9 @@ func startMigration(t *testing.T, mode string) {
 	t.Helper()
 	out, code := compose(t, []string{"HAVEN_E2E_MODE=" + mode}, "up", "-d", "--build", "--force-recreate", "--wait", "migration")
 	if code != 0 {
-		t.Fatalf("start migration mode %s: %s", mode, out)
+		logs, _ := compose(t, nil, "--profile", "migration", "logs", "--no-color", "migration")
+		writeEvidence(t, "migration-start-"+mode+".log", trimOutput(logs))
+		t.Fatalf("start migration mode %s: %s\nmigration container logs:\n%s", mode, out, trimOutput(logs))
 	}
 }
 
