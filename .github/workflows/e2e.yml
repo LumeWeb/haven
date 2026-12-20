@@ -1,0 +1,46 @@
+name: e2e
+
+on:
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # SHA-256 object format needs checkout >= 6.0.3; the v6 major tag includes it.
+      - uses: actions/checkout@v6
+        with:
+          # Track the PR head branch; never wait on the server-side merge ref.
+          ref: ${{ github.head_ref || github.ref }}
+      - name: Map e2e hostnames to loopback
+        run: |
+          echo '127.0.0.1 haven.e2e.internal pds.e2e.internal plc.e2e.internal migration.haven-e2e.org' | sudo tee -a /etc/hosts
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Verify no tracked e2e secrets or artifacts
+        run: make e2e-check
+      - name: Start the e2e stack
+        run: make e2e-up
+      - name: Run the e2e suite
+        run: make e2e-test
+      - name: Stop the e2e stack
+        if: always()
+        run: make e2e-down
+      - name: Upload evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: test/e2e/artifacts/
+          if-no-files-found: ignore

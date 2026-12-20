@@ -1,0 +1,6 @@
+# Generated e2e data, certificates and secrets never belong in an image.
+.git/
+test/e2e/runtime/
+test/e2e/artifacts/
+test/e2e/certs/
+test/e2e/.env
