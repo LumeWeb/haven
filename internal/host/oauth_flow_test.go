@@ -149,7 +149,7 @@ func TestHostedOAuthOwnerConsentTokenResourceAndReopen(t *testing.T) {
 	if !ok || access == "" {
 		t.Fatal("missing access token")
 	}
-	legacy := call("POST", "/xrpc/com.atproto.server.createSession", nil, `{"identifier":"alice.example.com","password":"owner-only-test-password"}`, nil, nil)
+	legacy := call("POST", "/xrpc/com.atproto.server.createSession", nil, sessionBody("alice.example.com", ownerFixturePassword), nil, nil)
 	var session struct {
 		AccessJWT string `json:"accessJwt"`
 	}

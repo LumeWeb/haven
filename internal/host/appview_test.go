@@ -36,7 +36,7 @@ func TestMountedAppViewProxyUsesCurrentLegacyGrantAndReservedRoutes(t *testing.T
 		t.Fatal(err)
 	}
 	server := httptest.NewServer(app.Handler())
-	code, raw := request(t, http.MethodPost, server.URL+"/xrpc/com.atproto.server.createSession", "", `{"identifier":"alice.example.com","password":"owner-only-test-password"}`)
+	code, raw := request(t, http.MethodPost, server.URL+"/xrpc/com.atproto.server.createSession", "", sessionBody("alice.example.com", ownerFixturePassword))
 	var session struct {
 		AccessJWT string `json:"accessJwt"`
 	}

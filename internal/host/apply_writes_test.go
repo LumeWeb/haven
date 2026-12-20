@@ -28,7 +28,7 @@ func TestApplyWritesAtomicSignedJourney(t *testing.T) {
 	server := httptest.NewServer(app.Handler())
 	defer server.Close()
 	base := server.URL
-	code, raw := request(t, http.MethodPost, base+"/xrpc/com.atproto.server.createSession", "", `{"identifier":"alice.example.com","password":"owner-only-test-password"}`)
+	code, raw := request(t, http.MethodPost, base+"/xrpc/com.atproto.server.createSession", "", sessionBody("alice.example.com", ownerFixturePassword))
 	var auth struct {
 		Token string `json:"accessJwt"`
 	}

@@ -24,7 +24,7 @@ func TestApplyWritesValidationStatusAndExplicitOverride(t *testing.T) {
 	defer func() { _ = app.Close() }()
 	server := httptest.NewServer(app.Handler())
 	defer server.Close()
-	code, raw := request(t, http.MethodPost, server.URL+"/xrpc/com.atproto.server.createSession", "", `{"identifier":"alice.example.com","password":"owner-only-test-password"}`)
+	code, raw := request(t, http.MethodPost, server.URL+"/xrpc/com.atproto.server.createSession", "", sessionBody("alice.example.com", ownerFixturePassword))
 	var session struct {
 		Token string `json:"accessJwt"`
 	}

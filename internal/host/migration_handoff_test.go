@@ -81,7 +81,7 @@ func TestTwoHostExistingDIDMigrationHandoff(t *testing.T) {
 	destination.ServiceDID = syntax.DID(source.MigrationDestination)
 	destination.Endpoint = "https://destination-pds.example.com"
 	destination.MigrationDestination = ""
-	destination.Password = "new-owner-private-password"
+	destination.Password = destinationFixturePassword
 	destination.Key, e = atcrypto.GeneratePrivateKeyK256()
 	if e != nil {
 		t.Fatal(e)

@@ -34,7 +34,7 @@ func TestPublisherFailureStopsProcessWithAcceptedIntentRecoverable(t *testing.T)
 	defer stop()
 	finished := make(chan error, 1)
 	go func() { finished <- app.Run(serveCtx, listener) }()
-	status, raw := request(t, http.MethodPost, base+"/xrpc/com.atproto.server.createSession", "", `{"identifier":"alice.example.com","password":"owner-only-test-password"}`)
+	status, raw := request(t, http.MethodPost, base+"/xrpc/com.atproto.server.createSession", "", sessionBody("alice.example.com", ownerFixturePassword))
 	var session struct {
 		AccessJWT string `json:"accessJwt"`
 	}

@@ -118,7 +118,7 @@ func TestMountedPLCOwnerApprovalAndExactPublishStayIsolated(t *testing.T) {
 	}
 	server := httptest.NewServer(app.Handler())
 	defer server.Close()
-	loginCode, loginRaw := request(t, http.MethodPost, server.URL+"/xrpc/com.atproto.server.createSession", "", `{"identifier":"alice.example.com","password":"owner-only-test-password"}`)
+	loginCode, loginRaw := request(t, http.MethodPost, server.URL+"/xrpc/com.atproto.server.createSession", "", sessionBody("alice.example.com", ownerFixturePassword))
 	var session struct {
 		AccessJWT string `json:"accessJwt"`
 	}

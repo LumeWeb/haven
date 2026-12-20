@@ -173,7 +173,7 @@ func TestFreshProcessRestartPreservesSignedRepoAndLegacySession(t *testing.T) {
 		}
 	}
 	first := launch()
-	code, raw := request(t, http.MethodPost, first.address+"/xrpc/com.atproto.server.createSession", "", `{"identifier":"alice.example.com","password":"owner-only-test-password"}`)
+	code, raw := request(t, http.MethodPost, first.address+"/xrpc/com.atproto.server.createSession", "", sessionBody("alice.example.com", ownerFixturePassword))
 	var session struct {
 		AccessJWT string `json:"accessJwt"`
 	}

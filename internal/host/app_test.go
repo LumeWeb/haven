@@ -47,7 +47,7 @@ func testConfig(t *testing.T, dir string) Config {
 	if err = os.Chmod(dir, 0700); err != nil {
 		t.Fatal(err)
 	}
-	c := Config{DID: "did:web:alice.example.com", ServiceDID: "did:web:pds.example.com", Handle: "alice.example.com", Endpoint: "https://pds.example.com", DataDir: dir, Key: key, Password: "owner-only-test-password"}
+	c := Config{DID: "did:web:alice.example.com", ServiceDID: "did:web:pds.example.com", Handle: "alice.example.com", Endpoint: "https://pds.example.com", DataDir: dir, Key: key, Password: ownerFixturePassword}
 	doc := identity.DIDDocument{DID: c.DID, AlsoKnownAs: []string{"at://alice.example.com"}, VerificationMethod: []identity.DocVerificationMethod{{ID: c.DID.String() + "#atproto", Controller: c.DID.String(), Type: "Multikey", PublicKeyMultibase: pub.Multibase()}}, Service: []identity.DocService{{ID: c.DID.String() + "#atproto_pds", Type: "AtprotoPersonalDataServer", ServiceEndpoint: c.Endpoint}}}
 	raw, err := json.Marshal(doc)
 	if err != nil {
@@ -112,7 +112,7 @@ func TestRunRestartPreservesAcceptedHeadSessionAndSubscription(t *testing.T) {
 		return app, "http://" + listener.Addr().String(), cancel, done
 	}
 	app, base, stop, finished := launch()
-	code, raw := request(t, http.MethodPost, base+"/xrpc/com.atproto.server.createSession", "", `{"identifier":"alice.example.com","password":"owner-only-test-password"}`)
+	code, raw := request(t, http.MethodPost, base+"/xrpc/com.atproto.server.createSession", "", sessionBody("alice.example.com", ownerFixturePassword))
 	var session struct {
 		AccessJWT string `json:"accessJwt"`
 	}
