@@ -521,6 +521,11 @@ func Open(ctx context.Context, c Config) (_ *Application, err error) {
 	if err != nil {
 		return nil, err
 	}
+	defer func() {
+		if err != nil && websocket != nil {
+			_ = websocket.Close(ctx)
+		}
+	}()
 	mux := http.NewServeMux()
 	for _, name := range []string{"createSession", "getSession", "refreshSession", "deleteSession"} {
 		mux.Handle("/xrpc/com.atproto.server."+name, sessions)
