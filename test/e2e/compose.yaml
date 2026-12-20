@@ -1,0 +1,153 @@
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE}
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - plc-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  plc:
+    build:
+      context: https://github.com/did-method-plc/did-method-plc.git#${PLC_COMMIT}
+      dockerfile: packages/server/Dockerfile
+    environment:
+      DB_CREDS_JSON: '{"username":"${POSTGRES_USER}","password":"${POSTGRES_PASSWORD}","host":"postgres","port":"5432","database":"${POSTGRES_DB}"}'
+      DB_MIGRATE_CREDS_JSON: '{"username":"${POSTGRES_USER}","password":"${POSTGRES_PASSWORD}","host":"postgres","port":"5432","database":"${POSTGRES_DB}"}'
+      ENABLE_MIGRATIONS: "true"
+      PORT: "3000"
+      ADMIN_SECRET: ${PLC_ADMIN_SECRET}
+      PLC_VERSION: e2e
+      OTEL_SDK_DISABLED: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/_health"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  maildev:
+    image: ${MAILDEV_IMAGE}
+    ports:
+      - "10880:1080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:1080/"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  pds:
+    image: ${PDS_IMAGE}
+    environment:
+      PDS_HOSTNAME: pds.e2e.internal
+      PDS_SERVICE_DID: did:web:pds.e2e.internal
+      PDS_PORT: "3000"
+      PDS_DATA_DIRECTORY: /pds
+      PDS_BLOBSTORE_DISK_LOCATION: /pds/blobs
+      PDS_DID_PLC_URL: ${PLC_ORIGIN}
+      PDS_JWT_SECRET: ${PDS_JWT_SECRET}
+      PDS_DPOP_SECRET: ${PDS_DPOP_SECRET}
+      PDS_ADMIN_PASSWORD: ${PDS_ADMIN_PASSWORD}
+      PDS_PLC_ROTATION_KEY_K256_PRIVATE_KEY_HEX: ${PDS_PLC_ROTATION_KEY}
+      PDS_SERVICE_HANDLE_DOMAINS: .test
+      PDS_INVITE_REQUIRED: "false"
+      PDS_UNSAFE_DISABLE_INVITE_CODES: "true"
+      PDS_DEV_MODE: "true"
+      PDS_DISABLE_SSRF_PROTECTION: "true"
+      PDS_EMAIL_SMTP_URL: smtp://maildev:1025
+      PDS_EMAIL_FROM_ADDRESS: noreply@e2e.internal
+      NODE_EXTRA_CA_CERTS: /certs/root.crt
+    volumes:
+      - pds-data:/pds
+      - ./certs:/certs:ro
+    depends_on:
+      plc:
+        condition: service_healthy
+      maildev:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/xrpc/_health"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  migration:
+    profiles: ["migration"]
+    build:
+      context: ../..
+      dockerfile: test/e2e/Dockerfile.haven
+      args:
+        GO_IMAGE: ${GO_IMAGE}
+        CADDY_IMAGE: ${CADDY_IMAGE}
+    environment:
+      HAVEN_E2E_CONFIG: /runtime/config.json
+      HAVEN_E2E_MODE: ${HAVEN_E2E_MODE:-admission}
+      E2E_CADDY_CONFIG: /etc/caddy/migration.Caddyfile
+    volumes:
+      - ./runtime:/runtime
+      - ./certs:/certs:ro
+    ports:
+      - "28444:443"
+    depends_on:
+      pds:
+        condition: service_healthy
+      plc:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1:3000/"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  haven:
+    build:
+      context: ../..
+      dockerfile: test/e2e/Dockerfile.haven
+      args:
+        GO_IMAGE: ${GO_IMAGE}
+        CADDY_IMAGE: ${CADDY_IMAGE}
+    environment:
+      HAVEN_E2E_DID: ${HAVEN_DID}
+      HAVEN_E2E_HANDLE: ${HAVEN_HANDLE}
+      HAVEN_E2E_SERVICE_DID: ${HAVEN_SERVICE_DID}
+      HAVEN_E2E_ENDPOINT: ${HAVEN_ENDPOINT}
+      HAVEN_E2E_DATA_DIR: /data/haven
+      HAVEN_E2E_KEY: ${HAVEN_KEY}
+      HAVEN_E2E_PASSWORD: ${HAVEN_PASSWORD}
+      E2E_LAN_HOST: ${E2E_LAN_HOST:-lan.invalid}
+    volumes:
+      - haven-data:/data
+      - ./certs:/certs:ro
+    ports:
+      - "28443:443"
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      pds:
+        condition: service_healthy
+      plc:
+        condition: service_healthy
+    networks:
+      default:
+        aliases:
+          - haven.e2e.internal
+          - pds.e2e.internal
+          - plc.e2e.internal
+    healthcheck:
+      test: ["CMD-SHELL", "curl --resolve haven.e2e.internal:443:127.0.0.1 --cacert /certs/root.crt -fsS https://haven.e2e.internal/xrpc/com.atproto.server.describeServer >/dev/null"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+      start_period: 10s
+
+volumes:
+  plc-db:
+  pds-data:
+  haven-data:

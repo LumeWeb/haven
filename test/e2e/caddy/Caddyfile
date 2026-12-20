@@ -1,0 +1,23 @@
+{
+	auto_https off
+	admin off
+}
+
+https://haven.e2e.internal, https://{$E2E_LAN_HOST:lan.invalid} {
+	tls /certs/server.crt /certs/server.key
+	reverse_proxy 127.0.0.1:3000
+}
+
+http://:3001 {
+	reverse_proxy 127.0.0.1:3000
+}
+
+https://pds.e2e.internal {
+	tls /certs/server.crt /certs/server.key
+	reverse_proxy pds:3000
+}
+
+https://plc.e2e.internal {
+	tls /certs/server.crt /certs/server.key
+	reverse_proxy plc:3000
+}
