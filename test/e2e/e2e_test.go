@@ -3,8 +3,8 @@
 package e2e
 
 import (
+	"encoding/json"
 	"net/http"
-	"strings"
 	"testing"
 )
 
@@ -23,15 +23,27 @@ func TestHavenDescribeServer(t *testing.T) {
 func TestOfficialPDSHealth(t *testing.T) {
 	client := newE2EClient(t)
 	code, raw := client.request(t, http.MethodGet, "https://pds.e2e.internal:28443/xrpc/_health", "", nil, "")
-	if code != http.StatusOK || strings.TrimSpace(string(raw)) != "OK" {
+	if code != http.StatusOK {
 		t.Fatalf("official PDS health: status=%d body=%s", code, raw)
+	}
+	var health struct {
+		Version string `json:"version"`
+	}
+	if err := json.Unmarshal(raw, &health); err != nil || health.Version == "" {
+		t.Fatalf("official PDS health: %v body=%s", err, raw)
 	}
 }
 
 func TestPLCHealth(t *testing.T) {
 	client := newE2EClient(t)
 	code, raw := client.request(t, http.MethodGet, "https://plc.e2e.internal:28443/_health", "", nil, "")
-	if code != http.StatusOK || strings.TrimSpace(string(raw)) != "OK" {
+	if code != http.StatusOK {
 		t.Fatalf("PLC health: status=%d body=%s", code, raw)
+	}
+	var health struct {
+		Version string `json:"version"`
+	}
+	if err := json.Unmarshal(raw, &health); err != nil || health.Version == "" {
+		t.Fatalf("PLC health: %v body=%s", err, raw)
 	}
 }
