@@ -84,8 +84,8 @@ A trusted front end must preserve the configured public Host for OAuth routes.
 
 ## Data and startup
 
-- Actor SQLite is schema v16. It records the unpublished prepared phase, source admission pin, inactive import receipt/index/event acceptance, persisted record count and digest, and blob generation.
-- Event-log SQLite is v2.
+- The actor SQLite database records the unpublished prepared phase, source admission pin, inactive import receipt/index/event acceptance, persisted record count and digest, and blob generation.
+- The event log lives in a separate SQLite database.
 - OAuth, when enabled, owns a separate actor/issuer-bound `oauth.sqlite` outside the legacy credential and actor transaction.
 - Earlier scratch formats and the reference PDS database are rejected without automatic migration.
 
