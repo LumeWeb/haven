@@ -1,0 +1,4 @@
+/test/e2e/.env
+/test/e2e/certs/
+/test/e2e/artifacts/
+/test/e2e/runtime/
